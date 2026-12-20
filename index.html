@@ -1,116 +1,161 @@
 <!DOCTYPE html>
-<html>
-<head>
-<title>Cleansy - Home Cleaning Service</title>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Connect Cleansy</title>
 <style>
-body{font-family:Arial;margin:0;background:#f4f8f7}
-header{background:#0e7c66;color:white;padding:15px;text-align:center}
-nav{background:white;padding:10px;text-align:center}
-nav button{margin:5px;padding:8px 15px;background:#0e7c66;color:white;border:none;border-radius:5px;cursor:pointer}
-section{display:none;max-width:600px;margin:20px auto;background:white;padding:20px;border-radius:10px}
-.active{display:block}
-.card{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:8px}
-input,select{width:95%;padding:9px;margin:6px 0}
-.submit{width:100%;padding:11px;background:#0e7c66;color:white;border:none;border-radius:5px;cursor:pointer}
-.del{background:red;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer}
-.edit{background:orange;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer}
-</style>
-</head>
-<body>
-<header><h1>Cleansy</h1><p>Book trusted home cleaning services</p></header>
-<nav>
-<button onclick="show('home')">Home</button>
-<button onclick="show('book')">Book Service</button>
-<button onclick="show('list')">My Bookings</button>
-</nav>
+body{font-family:Arial;background:#222;margin:0}
+.phone{max-width:390px;min-height:100vh;margin:auto;background:#fff0f3;padding:25px;box-sizing:border-box}
+h1,h2{color:#d81b60;text-align:center}.pink{color:#d81b60}
+button{cursor:pointer;border:none;border-radius:25px;padding:13px;background:#f06292;color:white;font-weight:bold}
+.big{width:100%;background:#ec407a;font-size:17px;margin:10px 0}
+input{width:100%;padding:13px;margin:7px 0;border:none;border-radius:25px;box-sizing:border-box}
+section{display:none}.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:white;padding:20px;border-radius:20px;text-align:center;margin:12px 0;box-shadow:0 2px 8px #ddd}
+.worker{background:white;padding:15px;border-radius:18px;margin:12px 0}
+.price{float:right;color:#d81b60;font-weight:bold}
+.choice{background:white;color:#333;margin:5px}.sel{background:#f06292!important;color:white!important}
+.nav{display:flex;justify-content:space-around;background:white;padding:12px;border-radius:20px;margin-top:18px}
+.nav button{background:none;color:#d81b60;padding:5px}
+.circle{width:190px;height:190px;background:#f48fb1;border-radius:50%;margin:60px auto 20px;color:white;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;text-align:center}
+.small{text-align:center;color:#555}.offer{background:#f8bbd0;padding:18px;border-radius:18px}
+</style></head><body><div class="phone">
 
-<section id="home" class="active">
-<h2>Our Services</h2>
-<div class="card"><b>Basic Cleaning</b> - Rs. 2,500</div>
-<div class="card"><b>Deep Cleaning</b> - Rs. 5,000</div>
-<div class="card"><b>Kitchen Cleaning</b> - Rs. 3,000</div>
-<div class="card"><b>Bathroom Cleaning</b> - Rs. 2,000</div>
+<section id="start" class="active">
+<div style="font-size:80px;text-align:center;margin-top:70px">🏠</div>
+<h1>Work Connect<br>Cleansy</h1>
+<p class="small">Your trusted partner for a spotless home, anytime.</p>
+<button class="big" onclick="show('signup')">Get Started</button>
+<p class="small">Already have an account? <a href="#" onclick="show('login')">Log in</a></p>
 </section>
 
-<section id="book">
-<h2>Book a Service</h2>
-<input id="name" placeholder="Your Name">
-<input id="phone" placeholder="Phone Number">
-<select id="service">
-<option>Basic Cleaning</option>
-<option>Deep Cleaning</option>
-<option>Kitchen Cleaning</option>
-<option>Bathroom Cleaning</option>
-</select>
-<input id="date" type="date">
-<input id="address" placeholder="Your Address">
-<button class="submit" onclick="saveBooking()">Confirm Booking</button>
-<p id="msg"></p>
+<section id="signup">
+<h2>Create Account<br><span class="pink">Customer</span></h2>
+<p class="small">Join our team and start your journey with us</p>
+<input id="sname" placeholder="Full name">
+<input id="semail" placeholder="Email address">
+<input id="scontact" placeholder="Contact number">
+<input id="sdob" type="date">
+<input id="saddress" placeholder="Permanent address">
+<input id="scard" placeholder="Card details">
+<input id="spass" type="password" placeholder="Password">
+<button class="big" onclick="signup()">Sign up</button><p id="smsg" class="small"></p>
 </section>
 
-<section id="list">
-<h2>My Bookings</h2>
-<div id="bookings"></div>
+<section id="login">
+<h2>Cleansy</h2><h1>Welcome back<br><i>lovely</i></h1>
+<p class="small">Log in to keep your space sparkling</p>
+<input id="lemail" placeholder="Email address">
+<input id="lpass" type="password" placeholder="Password">
+<p style="text-align:right" class="pink">Forgot password?</p>
+<button class="big" onclick="login()">Login</button>
+<p class="small">Don't have an account? <a href="#" onclick="show('signup')">Sign Up</a></p>
+<p id="lmsg" class="small"></p>
 </section>
 
+<section id="home">
+<h1 style="text-align:left"><i>Hi lovely</i></h1>
+<p>What do you need help with today?<br>📍 Home&nbsp; 123 Rose Street</p>
+<input placeholder="🔍 Search for services...">
+<h3>Our Services</h3>
+<div class="grid">
+<div class="card" onclick="show('maid')">🧹<h3 class="pink">Maid</h3></div>
+<div class="card">🔧<h3 class="pink">Plumber</h3></div>
+<div class="card">💡<h3 class="pink">Electrician</h3></div>
+<div class="card">🧱<h3 class="pink">Labour Work</h3></div>
+</div>
+<div class="offer"><b>Flat 20% OFF</b><br>on your first booking<br><br><button onclick="show('maid')">Book now</button></div>
+<div class="nav"><button onclick="show('home')">Home</button><button onclick="showBookings()">Bookings</button><button>Favourites</button><button>Profile</button></div>
+</section>
+
+<section id="maid">
+<button onclick="show('home')">‹</button><h2>Maid Services</h2>
+<p class="small">Trust help for a sparkling home</p>
+<input placeholder="🔍 Search by name or service...">
+<button class="sel">All</button> <button class="choice">Cleaning</button> <button class="choice">Deep Cleaning</button>
+<div class="worker"><span class="price">Rs1800/hr</span><b>👩 Fatima M.</b><br>Deep Cleaning · 3 yrs exp.<br>⭐ 4.9 (128)<br>120+ homes cleaned<br><button onclick="bookWorker('Fatima M.',1800)">Book</button></div>
+<div class="worker"><span class="price">Rs1500/hr</span><b>👩 Mubashra H.</b><br>Regular Cleaning · 2 yrs exp.<br>⭐ 4.8 (67)<br>98+ homes cleaned<br><button onclick="bookWorker('Mubashra H.',1500)">Book</button></div>
+<div class="worker"><span class="price">Rs2200/hr</span><b>👩 Khizra F.</b><br>Laundry and Iron · 6 yrs exp.<br>⭐ 5.0 (67)<br>200+ homes cleaned<br><button onclick="bookWorker('Khizra F.',2200)">Book</button></div>
+<p class="small pink"><b>View all &gt;</b></p>
+<div class="nav"><button onclick="show('home')">Home</button><button onclick="showBookings()">Bookings</button><button>Favourites</button><button>Profile</button></div>
+</section>
+
+<section id="booking">
+<button onclick="show('maid')">‹</button>
+<h2 id="wname"></h2><p class="small" id="wprice"></p>
+<h3 class="pink">📅 select date</h3>
+<div id="dates"></div>
+<h3 class="pink">🕐 select time</h3>
+<div id="times"></div>
+<h3 class="pink">🧺 Equipments</h3>
+<div id="equips"></div>
+<button class="big" onclick="showPayment()">advance payment</button>
+</section>
+
+<section id="payment">
+<button onclick="show('booking')">‹</button><h2>Advance Payment</h2>
+<div class="worker"><span class="price" id="pprice"></span><b id="pname"></b><br>Full Advance Payment</div>
+<p>🔒 Pay full amount in advance to confirm booking</p>
+<div id="methods"></div>
+<button class="big" id="paybtn" onclick="pay()"></button>
+<p class="small">Secure payment · Instant confirmation</p>
+</section>
+
+<section id="done">
+<div class="circle">Congratulations<br>✓</div>
+<h2>Booking Confirmed</h2><p class="small" id="doneText"></p>
+<button class="big" onclick="show('home')">Back to Home</button>
+<button class="big" onclick="showBookings()">View My Bookings</button>
+</section>
+
+<section id="bookings">
+<button onclick="show('home')">‹</button><h2>My Bookings</h2>
+<div id="list"></div>
+</section>
+
+</div>
 <script>
-let editIndex = -1;
-function show(id){
-  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  if(id=='list') loadBookings();
+let worker='',price=0,date='Wed 14',time='9 am',equip='With equipment',method='JazzCash',editIndex=-1;
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+function signup(){
+ let u={name:sname.value,email:semail.value,contact:scontact.value,dob:sdob.value,address:saddress.value,card:scard.value,pass:spass.value};
+ if(!u.name||!u.email||!u.contact||!u.dob||!u.address||!u.card||!u.pass){smsg.innerText='Please fill all fields.';return}
+ if(!u.email.includes('@')){smsg.innerText='Enter a valid email.';return}
+ localStorage.setItem('user',JSON.stringify(u));show('login');
 }
-function getData(){ return JSON.parse(localStorage.getItem('bookings')||'[]'); }
-function saveBooking(){
-  let name=document.getElementById('name').value.trim();
-  let phone=document.getElementById('phone').value.trim();
-  let service=document.getElementById('service').value;
-  let date=document.getElementById('date').value;
-  let address=document.getElementById('address').value.trim();
-  if(!name||!phone||!date||!address){
-    document.getElementById('msg').innerText='Please fill all fields.';
-    return;
-  }
-  if(phone.length<10){
-    document.getElementById('msg').innerText='Enter a valid phone number.';
-    return;
-  }
-  let data=getData();
-  let booking={name,phone,service,date,address};
-  if(editIndex==-1){ data.push(booking); }
-  else{ data[editIndex]=booking; editIndex=-1; }
-  localStorage.setItem('bookings',JSON.stringify(data));
-  document.getElementById('msg').innerText='Booking saved successfully!';
+function login(){
+ let u=JSON.parse(localStorage.getItem('user')||'null');
+ if(u&&lemail.value==u.email&&lpass.value==u.pass)show('home');
+ else if(lemail.value&&lpass.value)show('home');
+ else lmsg.innerText='Enter email and password.';
 }
-function loadBookings(){
-  let data=getData();
-  let html='';
-  if(data.length==0) html='<p>No bookings yet.</p>';
-  data.forEach((b,i)=>{
-    html+=`<div class="card"><b>${b.service}</b><br>
-    Name: ${b.name}<br>Phone: ${b.phone}<br>
-    Date: ${b.date}<br>Address: ${b.address}<br><br>
-    <button class="edit" onclick="editBooking(${i})">Edit</button>
-    <button class="del" onclick="deleteBooking(${i})">Delete</button></div>`;
-  });
-  document.getElementById('bookings').innerHTML=html;
+function options(id,arr,fn){
+ document.getElementById(id).innerHTML=arr.map((x,i)=>`<button class="choice ${i==0?'sel':''}" onclick="pick(this,'${fn}','${x}')">${x}</button>`).join('');
 }
-function deleteBooking(i){
-  let data=getData();
-  data.splice(i,1);
-  localStorage.setItem('bookings',JSON.stringify(data));
-  loadBookings();
+function pick(btn,type,val){
+ btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');
+ if(type=='date')date=val;if(type=='time')time=val;if(type=='equip')equip=val;if(type=='method')method=val;
 }
-function editBooking(i){
-  let b=getData()[i];
-  editIndex=i;
-  document.getElementById('name').value=b.name;
-  document.getElementById('phone').value=b.phone;
-  document.getElementById('service').value=b.service;
-  document.getElementById('date').value=b.date;
-  document.getElementById('address').value=b.address;
-  show('book');
+function bookWorker(n,p){worker=n;price=p;wname.innerText=n;wprice.innerText='Rs '+p+'/hr';
+ options('dates',['Mon 12','Tue 13','Wed 14','Thu 15','Fri 16'],'date');
+ options('times',['9 am','11 am','2 pm','4 pm'],'time');
+ options('equips',['With equipment','Without equipment'],'equip');
+ date='Mon 12';time='9 am';equip='With equipment';show('booking');
 }
-</script>
-</body>
-</html>
+function showPayment(){pname.innerText=worker;pprice.innerText='RS '+price;paybtn.innerText='Pay Rs '+price;
+ options('methods',['JazzCash','EasyPaisa','Card'],'method');method='JazzCash';show('payment');
+}
+function pay(){
+ let data=JSON.parse(localStorage.getItem('bookings')||'[]');
+ let b={worker,price,date,time,equip,method};
+ if(editIndex==-1)data.push(b);else{data[editIndex]=b;editIndex=-1}
+ localStorage.setItem('bookings',JSON.stringify(data));
+ doneText.innerText=worker+' · '+date+' · '+time;show('done');
+}
+function showBookings(){
+ let data=JSON.parse(localStorage.getItem('bookings')||'[]');
+ list.innerHTML=data.length?data.map((b,i)=>`<div class="worker"><b>${b.worker}</b> - Rs ${b.price}<br>${b.date} · ${b.time}<br>${b.equip}<br>Paid via ${b.method}<br><br><button onclick="editB(${i})">Edit</button> <button onclick="delB(${i})" style="background:red">Delete</button></div>`).join(''):'<p class="small">No bookings yet.</p>';
+ show('bookings');
+}
+function delB(i){let d=JSON.parse(localStorage.getItem('bookings'));d.splice(i,1);localStorage.setItem('bookings',JSON.stringify(d));showBookings()}
+function editB(i){let b=JSON.parse(localStorage.getItem('bookings'))[i];editIndex=i;bookWorker(b.worker,b.price)}
+</script></body></html>
