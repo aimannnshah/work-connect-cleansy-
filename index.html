@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cleansy - Home Cleaning Service</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f8f7}
+header{background:#0e7c66;color:white;padding:15px;text-align:center}
+nav{background:white;padding:10px;text-align:center}
+nav button{margin:5px;padding:8px 15px;background:#0e7c66;color:white;border:none;border-radius:5px;cursor:pointer}
+section{display:none;max-width:600px;margin:20px auto;background:white;padding:20px;border-radius:10px}
+.active{display:block}
+.card{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:8px}
+input,select{width:95%;padding:9px;margin:6px 0}
+.submit{width:100%;padding:11px;background:#0e7c66;color:white;border:none;border-radius:5px;cursor:pointer}
+.del{background:red;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer}
+.edit{background:orange;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer}
+</style>
+</head>
+<body>
+<header><h1>Cleansy</h1><p>Book trusted home cleaning services</p></header>
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('book')">Book Service</button>
+<button onclick="show('list')">My Bookings</button>
+</nav>
+
+<section id="home" class="active">
+<h2>Our Services</h2>
+<div class="card"><b>Basic Cleaning</b> - Rs. 2,500</div>
+<div class="card"><b>Deep Cleaning</b> - Rs. 5,000</div>
+<div class="card"><b>Kitchen Cleaning</b> - Rs. 3,000</div>
+<div class="card"><b>Bathroom Cleaning</b> - Rs. 2,000</div>
+</section>
+
+<section id="book">
+<h2>Book a Service</h2>
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone Number">
+<select id="service">
+<option>Basic Cleaning</option>
+<option>Deep Cleaning</option>
+<option>Kitchen Cleaning</option>
+<option>Bathroom Cleaning</option>
+</select>
+<input id="date" type="date">
+<input id="address" placeholder="Your Address">
+<button class="submit" onclick="saveBooking()">Confirm Booking</button>
+<p id="msg"></p>
+</section>
+
+<section id="list">
+<h2>My Bookings</h2>
+<div id="bookings"></div>
+</section>
+
+<script>
+let editIndex = -1;
+function show(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id=='list') loadBookings();
+}
+function getData(){ return JSON.parse(localStorage.getItem('bookings')||'[]'); }
+function saveBooking(){
+  let name=document.getElementById('name').value.trim();
+  let phone=document.getElementById('phone').value.trim();
+  let service=document.getElementById('service').value;
+  let date=document.getElementById('date').value;
+  let address=document.getElementById('address').value.trim();
+  if(!name||!phone||!date||!address){
+    document.getElementById('msg').innerText='Please fill all fields.';
+    return;
+  }
+  if(phone.length<10){
+    document.getElementById('msg').innerText='Enter a valid phone number.';
+    return;
+  }
+  let data=getData();
+  let booking={name,phone,service,date,address};
+  if(editIndex==-1){ data.push(booking); }
+  else{ data[editIndex]=booking; editIndex=-1; }
+  localStorage.setItem('bookings',JSON.stringify(data));
+  document.getElementById('msg').innerText='Booking saved successfully!';
+}
+function loadBookings(){
+  let data=getData();
+  let html='';
+  if(data.length==0) html='<p>No bookings yet.</p>';
+  data.forEach((b,i)=>{
+    html+=`<div class="card"><b>${b.service}</b><br>
+    Name: ${b.name}<br>Phone: ${b.phone}<br>
+    Date: ${b.date}<br>Address: ${b.address}<br><br>
+    <button class="edit" onclick="editBooking(${i})">Edit</button>
+    <button class="del" onclick="deleteBooking(${i})">Delete</button></div>`;
+  });
+  document.getElementById('bookings').innerHTML=html;
+}
+function deleteBooking(i){
+  let data=getData();
+  data.splice(i,1);
+  localStorage.setItem('bookings',JSON.stringify(data));
+  loadBookings();
+}
+function editBooking(i){
+  let b=getData()[i];
+  editIndex=i;
+  document.getElementById('name').value=b.name;
+  document.getElementById('phone').value=b.phone;
+  document.getElementById('service').value=b.service;
+  document.getElementById('date').value=b.date;
+  document.getElementById('address').value=b.address;
+  show('book');
+}
+</script>
+</body>
+</html>
