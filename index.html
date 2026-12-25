@@ -113,21 +113,48 @@ section{display:none}.active{display:block}
 </section>
 
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-let worker='',price=0,date='Wed 14',time='9 am',equip='With equipment',method='JazzCash',editIndex=-1;
+firebase.initializeApp({
+  apiKey: "AIzaSyDYeeaRzzaOKd_dj1Jo4KtB5bLVGXQPBjM",
+  authDomain: "work-connect-cleansy.firebaseapp.com",
+  projectId: "work-connect-cleansy",
+  storageBucket: "work-connect-cleansy.firebasestorage.app",
+  messagingSenderId: "910983385540",
+  appId: "1:910983385540:web:94fd23380f4121229fd491"
+});
+const db = firebase.firestore();
+
+let worker='',price=0,date='Wed 14',time='9 am',equip='With equipment',method='JazzCash',editId=null,currentEmail='',cache=[];
+
 function show(id){document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
-function signup(){
+
+async function signup(){
  let u={name:sname.value,email:semail.value,contact:scontact.value,dob:sdob.value,address:saddress.value,card:scard.value,pass:spass.value};
  if(!u.name||!u.email||!u.contact||!u.dob||!u.address||!u.card||!u.pass){smsg.innerText='Please fill all fields.';return}
  if(!u.email.includes('@')){smsg.innerText='Enter a valid email.';return}
- localStorage.setItem('user',JSON.stringify(u));show('login');
+ smsg.innerText='Creating account...';
+ try{
+  let old=await db.collection('users').where('email','==',u.email).get();
+  if(!old.empty){smsg.innerText='Account already exists. Please login.';return}
+  await db.collection('users').add(u);
+  smsg.innerText='';show('login');
+ }catch(e){smsg.innerText='Error: '+e.message}
 }
-function login(){
- let u=JSON.parse(localStorage.getItem('user')||'null');
- if(u&&lemail.value==u.email&&lpass.value==u.pass)show('home');
- else if(lemail.value&&lpass.value)show('home');
- else lmsg.innerText='Enter email and password.';
+
+async function login(){
+ if(!lemail.value||!lpass.value){lmsg.innerText='Enter email and password.';return}
+ lmsg.innerText='Checking...';
+ try{
+  let snap=await db.collection('users').where('email','==',lemail.value).get();
+  if(snap.empty){lmsg.innerText='No account found. Please sign up.';return}
+  let u=snap.docs[0].data();
+  if(u.pass!==lpass.value){lmsg.innerText='Wrong password.';return}
+  currentEmail=u.email;lmsg.innerText='';show('home');
+ }catch(e){lmsg.innerText='Error: '+e.message}
 }
+
 function options(id,arr,fn){
  document.getElementById(id).innerHTML=arr.map((x,i)=>`<button class="choice ${i==0?'sel':''}" onclick="pick(this,'${fn}','${x}')">${x}</button>`).join('');
 }
@@ -144,18 +171,24 @@ function bookWorker(n,p){worker=n;price=p;wname.innerText=n;wprice.innerText='Rs
 function showPayment(){pname.innerText=worker;pprice.innerText='RS '+price;paybtn.innerText='Pay Rs '+price;
  options('methods',['JazzCash','EasyPaisa','Card'],'method');method='JazzCash';show('payment');
 }
-function pay(){
- let data=JSON.parse(localStorage.getItem('bookings')||'[]');
- let b={worker,price,date,time,equip,method};
- if(editIndex==-1)data.push(b);else{data[editIndex]=b;editIndex=-1}
- localStorage.setItem('bookings',JSON.stringify(data));
- doneText.innerText=worker+' · '+date+' · '+time;show('done');
+
+async function pay(){
+ let b={worker,price,date,time,equip,method,email:currentEmail};
+ try{
+  if(editId){await db.collection('bookings').doc(editId).update(b);editId=null}
+  else await db.collection('bookings').add(b);
+  doneText.innerText=worker+' · '+date+' · '+time;show('done');
+ }catch(e){alert('Error: '+e.message)}
 }
-function showBookings(){
- let data=JSON.parse(localStorage.getItem('bookings')||'[]');
- list.innerHTML=data.length?data.map((b,i)=>`<div class="worker"><b>${b.worker}</b> - Rs ${b.price}<br>${b.date} · ${b.time}<br>${b.equip}<br>Paid via ${b.method}<br><br><button onclick="editB(${i})">Edit</button> <button onclick="delB(${i})" style="background:red">Delete</button></div>`).join(''):'<p class="small">No bookings yet.</p>';
- show('bookings');
+
+async function showBookings(){
+ list.innerHTML='<p class="small">Loading...</p>';show('bookings');
+ try{
+  let snap=await db.collection('bookings').where('email','==',currentEmail).get();
+  cache=snap.docs.map(d=>({id:d.id,...d.data()}));
+  list.innerHTML=cache.length?cache.map((b,i)=>`<div class="worker"><b>${b.worker}</b> - Rs ${b.price}<br>${b.date} · ${b.time}<br>${b.equip}<br>Paid via ${b.method}<br><br><button onclick="editB(${i})">Edit</button> <button onclick="delB(${i})" style="background:red">Delete</button></div>`).join(''):'<p class="small">No bookings yet.</p>';
+ }catch(e){list.innerHTML='<p class="small">Error: '+e.message+'</p>'}
 }
-function delB(i){let d=JSON.parse(localStorage.getItem('bookings'));d.splice(i,1);localStorage.setItem('bookings',JSON.stringify(d));showBookings()}
-function editB(i){let b=JSON.parse(localStorage.getItem('bookings'))[i];editIndex=i;bookWorker(b.worker,b.price)}
+async function delB(i){await db.collection('bookings').doc(cache[i].id).delete();showBookings()}
+function editB(i){editId=cache[i].id;bookWorker(cache[i].worker,cache[i].price)}
 </script></body></html>
