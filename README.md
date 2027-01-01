@@ -31,5 +31,7 @@ https://www.figma.com/proto/4nxgsogByaTxrEssEf5KXD/cleansy-app?node-id=1-2&p=f&t
 https://aimannnshah.atlassian.net/jira/software/projects/CLEAN/summary
 ## Slack link
 https://app.slack.com/client/T0CU38H7EBV/C0CUD6N4UNQ
+
 -customer booking feature complete
 -designing booking form complete
+-connect booking database
