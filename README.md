@@ -36,3 +36,4 @@ https://app.slack.com/client/T0CU38H7EBV/C0CUD6N4UNQ
 -designing booking form complete
 -connect booking database complete
 -Testing booking form complete
+-Testing booking feature complete
